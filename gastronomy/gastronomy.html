@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+    <meta name="theme-color" content="#f7e9c0">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <title>🧶 HilitoMimo</title>
+    <link rel="manifest" href="manifest.json">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <link rel="stylesheet" href="gastronomy.css">
+</head>
+
+<body>
+    <div id="app">
+        <header>
+            <button class="menu-btn" onclick="toggleMenu()" aria-label="Abrir menú">☰</button>
+            <div class="header-text">
+                <h1 class="h1-title">HilitoMimo</h1>
+                <p id="p-title">Gastronomía</p>
+            </div>
+            <div class="logo-container"><img id="logo-img" src="gastronomy.png" alt="Logo de HilitoMimo"></div>
+        </header>
+
+        <nav>
+            <button class="active" onclick="switchTab('notas', this)"><span class="nav-icon">📝</span>Notas</button>
+            <button onclick="switchTab('calculo', this)"><span class="nav-icon">💰</span>Calculo</button>
+            <button onclick="switchTab('ubicaciones', this)"><span class="nav-icon">📍</span>Ubicaciones</button>
+        </nav>
+
+        <main>
+            <div id="sec-notas" class="section active">
+                <div class="sec-header">
+                    <span class="sec-title">Productos comprados</span>
+                    <button class="btn btn-primary btn-sm" onclick="openModal('modal-nota')">+ Nuevo producto</button>
+                </div>
+                <div id="lista-notas"></div>
+            </div>
+
+            <div id="sec-calculo" class="section">
+                <div class="card">
+                    <div class="card-header"><span class="card-title">Calcular receta</span></div>
+                    <div class="form-group"><label>Nombre del producto</label><input type="text" id="g-nombre"
+                            placeholder="Ej. Salsa boloñesa"></div>
+                    <div class="form-group"><label>Cantidad del producto</label><input type="number" id="g-cantidad"
+                            min="0" step="1" placeholder="1"></div>
+                    <div class="form-group">
+                        <label>Ingredientes</label>
+                        <div id="ingredientes-container"></div>
+                        <button class="btn btn-secondary btn-sm" type="button" onclick="agregarIngrediente()">+ Agregar
+                            ingrediente</button>
+                    </div>
+                    <div class="form-group"><label>Inflación actual - Argentina (%)</label><input type="number"
+                            id="g-inflacion" min="0" step="0.01" placeholder="0"></div>
+                    <div class="form-group">
+                        <label>Margen de ganancia (%)</label>
+                        <div class="range-row">
+                            <input type="range" id="g-ganancia" min="0" max="100" step="1" value="30"
+                                oninput="document.getElementById('g-ganancia-val').textContent = this.value + '%'">
+                            <span class="range-val" id="g-ganancia-val">30%</span>
+                        </div>
+                    </div>
+                    <div class="form-group"><label>Foto del producto final</label><input type="file" id="g-foto"
+                            accept="image/*"></div>
+                    <button class="btn btn-primary btn-full" onclick="guardarGastroCalculo()">Guardar cálculo</button>
+                </div>
+                <div class="sec-header" style="margin-top:8px"><span class="sec-title">Cálculos guardados</span></div>
+                <div id="lista-calculos"></div>
+            </div>
+
+            <div id="sec-ubicaciones" class="section">
+                <div class="sec-header">
+                    <span class="sec-title">Ubicaciones</span>
+                    <button class="btn btn-primary btn-sm" onclick="openModal('modal-ubic')">+ Nueva tienda</button>
+                </div>
+                <div id="lista-ubicaciones"></div>
+            </div>
+        </main>
+
+        <div class="modal-backdrop" id="modal-nota">
+            <div class="modal">
+                <div class="card-header"><span class="modal-title">Agregar producto</span><button class="btn btn-sm"
+                        onclick="closeModal('modal-nota')" style="background:#fdf8f4">×</button></div>
+                <div class="form-group"><label>Nombre</label><input type="text" id="gn-nombre" placeholder="Ej. Arroz">
+                </div>
+                <div class="form-group"><label>Marca</label><input type="text" id="gn-marca" placeholder="Ej. Gallo">
+                </div>
+                <div class="form-group"><label>Cantidad</label><input type="number" id="gn-cantidad" min="0" step="1"
+                        placeholder="1"></div>
+                <div class="form-group"><label>Precio</label><input type="number" id="gn-precio" min="0" step="0.01"
+                        placeholder="0.00"></div>
+                <div class="form-group"><label>Notas</label><textarea id="gn-notas"
+                        placeholder="Detalles extra"></textarea></div>
+                <button class="btn btn-primary btn-full" onclick="guardarGastroNota()">Guardar producto</button>
+            </div>
+        </div>
+
+        <div class="modal-backdrop" id="modal-ubic">
+            <div class="modal">
+                <div class="card-header"><span class="modal-title">Agregar tienda</span><button class="btn btn-sm"
+                        onclick="closeModal('modal-ubic')" style="background:#fdf8f4">×</button></div>
+                <div class="form-group"><label>Nombre del local *</label><input type="text" id="gu-nombre"
+                        placeholder="Ej. Supermercado X"></div>
+                <div class="form-group"><label>Dirección</label><input type="text" id="gu-direccion"
+                        placeholder="Ej. Av. Rivadavia 1234"></div>
+                <div class="form-group"><label>Link de Maps</label><input type="url" id="gu-maps"
+                        placeholder="https://maps.google.com..."></div>
+                <div class="form-group"><label>URL de la tienda</label><input type="url" id="gu-url"
+                        placeholder="https://..."></div>
+                <button class="btn btn-primary btn-full" onclick="guardarGastroUbicacion()">Guardar tienda</button>
+            </div>
+        </div>
+
+        <div class="modal-backdrop" id="modal-editar-calculo">
+            <div class="modal">
+                <div class="card-header">
+                    <span class="modal-title">Editar cálculo</span>
+                    <button class="btn btn-sm" onclick="closeModal('modal-editar-calculo')"
+                        style="background:#fdf8f4">×</button>
+                </div>
+
+                <div class="form-group">
+                    <label>Nombre del producto</label>
+                    <input type="text" id="eg-nombre" placeholder="Ej. Salsa boloñesa">
+                </div>
+
+                <div class="form-group">
+                    <label>Cantidad del producto</label>
+                    <input type="number" id="eg-cantidad" min="0" step="1" placeholder="1">
+                </div>
+
+                <div class="form-group">
+                    <label>Ingredientes</label>
+                    <div id="ingredientes-edit-container"></div>
+                    <button class="btn btn-secondary btn-sm" type="button" onclick="agregarIngredienteEdit()">+ Agregar
+                        ingrediente</button>
+                </div>
+
+                <div class="form-group">
+                    <label>Inflación actual - Argentina (%)</label>
+                    <input type="number" id="eg-inflacion" min="0" step="0.01" placeholder="0">
+                </div>
+
+                <div class="form-group">
+                    <label>Margen de ganancia (%)</label>
+                    <div class="range-row">
+                        <input type="range" id="eg-ganancia" min="0" max="100" step="1" value="30"
+                            oninput="document.getElementById('eg-ganancia-val').textContent = this.value + '%'">
+                        <span class="range-val" id="eg-ganancia-val">30%</span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Foto del producto final</label>
+                    <input type="file" id="eg-foto" accept="image/*">
+                </div>
+
+                <button class="btn btn-primary btn-full" onclick="guardarGastroCalculoEditado()">Guardar
+                    cambios</button>
+            </div>
+        </div>
+
+        <div class="modal-backdrop" id="modal-ver-calculo">
+            <div class="modal">
+                <div class="card-header">
+                    <span class="modal-title">Detalle del cálculo</span>
+                    <button class="btn btn-sm" onclick="closeModal('modal-ver-calculo')"
+                        style="background:#fdf8f4">×</button>
+                </div>
+                <div id="ver-calculo-content" style="line-height:1.6; color:#3d2f35;"></div>
+            </div>
+        </div>
+
+        <div class="menu-overlay" id="menu-overlay" onclick="closeMenu(event)">
+            <div class="menu-panel" onclick="event.stopPropagation()">
+                <div class="menu-panel-header"><span>Menú</span><button class="menu-close" onclick="closeMenu()"
+                        aria-label="Cerrar menú">×</button></div>
+                <div class="menu-options">
+                    <button type="button" onclick="location.href='../index.html'">Hilados</button>
+                    <button type="button"
+                        onclick="location.href='../house-app/house-app.html'">Electrodomésticos</button>
+                    <button type="button" onclick="location.reload()">Gastronomía</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="toast"></div>
+    </div>
+
+    <script>
+        const DBNAME = 'GastroDB';
+        const DBVER = 1;
+        let db;
+        let ingredienteCount = 0;
+        let editandoGastroCalculoId = null;
+
+        function initDB() {
+            return new Promise((res, rej) => {
+                const req = indexedDB.open(DBNAME, DBVER);
+
+                req.onupgradeneeded = e => {
+                    const d = e.target.result;
+                    ['notas', 'calculos', 'ubicaciones'].forEach(s => {
+                        if (!d.objectStoreNames.contains(s)) {
+                            d.createObjectStore(s, { keyPath: 'id', autoIncrement: true });
+                        }
+                    });
+                };
+
+                req.onsuccess = e => {
+                    db = e.target.result;
+                    res();
+                };
+
+                req.onerror = () => rej(req.error);
+            });
+        }
+
+        function tx(store, mode, fn) {
+            return new Promise((res, rej) => {
+                const t = db.transaction(store, mode);
+                const req = fn(t.objectStore(store));
+
+                req.onsuccess = () => res(req.result);
+                req.onerror = () => rej(req.error);
+                t.onerror = () => rej(t.error);
+            });
+        }
+
+        const dbAdd = (s, d) => tx(s, 'readwrite', st => st.add(d));
+        const dbPut = (s, d) => tx(s, 'readwrite', st => st.put(d));
+        const dbGetAll = s => tx(s, 'readonly', st => st.getAll());
+        const dbDelete = (s, id) => tx(s, 'readwrite', st => st.delete(id));
+
+        function switchTab(id, btn) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+            const sec = document.getElementById('sec-' + id);
+            if (sec) sec.classList.add('active');
+            if (btn) btn.classList.add('active');
+        }
+
+        function openModal(id) {
+            document.getElementById(id)?.classList.add('open');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id)?.classList.remove('open');
+        }
+
+        function toggleMenu() {
+            document.getElementById('menu-overlay')?.classList.toggle('open');
+        }
+
+        function closeMenu(e) {
+            if (e && e.target !== e.currentTarget) return;
+            document.getElementById('menu-overlay')?.classList.remove('open');
+        }
+
+        function toast(msg) {
+            const t = document.getElementById('toast');
+            if (!t) return;
+            t.textContent = msg;
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 2500);
+        }
+
+        function agregarIngrediente() {
+            ingredienteCount++;
+            const c = document.getElementById('ingredientes-container');
+            if (!c) return;
+
+            const d = document.createElement('div');
+            d.className = 'card';
+            d.id = 'ing-card-' + ingredienteCount;
+            d.innerHTML = `
+            <div class="form-group">
+                <label>Nombre del ingrediente</label>
+                <input type="text" id="ing-nombre-${ingredienteCount}" placeholder="Ej. Tomate">
+            </div>
+
+            <div class="form-group">
+                <label>Cantidad del ingrediente</label>
+                <input type="text" id="ing-cantidad-${ingredienteCount}" placeholder="Ej. 2 unidades">
+            </div>
+
+            <div class="form-group">
+                <label>Precio</label>
+                <input type="number" id="ing-precio-${ingredienteCount}" min="0" step="0.01" placeholder="0.00">
+            </div>
+
+            <div class="form-group">
+                <label>Peso</label>
+                <input type="number" id="ing-peso-${ingredienteCount}" min="0" step="0.01" placeholder="0">
+                <select id="ing-peso-unit-${ingredienteCount}" style="margin-top:6px">
+                    <option value="Kg">Kg</option>
+                    <option value="Gramos">Gramos</option>
+                    <option value="Libras">Libras</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Sub ingredientes</label>
+                <div id="subings-${ingredienteCount}"></div>
+                <button class="btn btn-secondary btn-sm" type="button" onclick="agregarSubIngrediente(${ingredienteCount})">+ Agregar sub ingrediente</button>
+            </div>
+
+            <button class="btn btn-danger btn-sm" type="button" onclick="this.parentElement.remove()">Eliminar ingrediente</button>
+        `;
+            c.appendChild(d);
+        }
+
+        function agregarSubIngrediente(parentId) {
+            const cont = document.getElementById('subings-' + parentId);
+            if (!cont) return;
+
+            const d = document.createElement('div');
+            d.className = 'card';
+            d.style.marginTop = '10px';
+            d.innerHTML = `
+            <div class="form-group">
+                <label>Ingrediente</label>
+                <input type="text" class="sub-nombre" placeholder="Ej. Salsa de tomate">
+            </div>
+
+            <div class="form-group">
+                <label>Precio por Kg</label>
+                <input type="number" class="sub-precio" min="0" step="0.01" placeholder="0.00">
+            </div>
+
+            <div class="form-group">
+                <label>Peso (Kg)</label>
+                <input type="number" class="sub-peso" min="0" step="0.01" placeholder="0">
+            </div>
+
+            <div class="form-group">
+                <label>Unidad</label>
+                <select class="sub-peso-unit">
+                    <option value="Kg">Kg</option>
+                    <option value="Gramos">Gramos</option>
+                    <option value="Libras">Libras</option>
+                </select>
+            </div>
+
+            <button class="btn btn-danger btn-sm" type="button" onclick="this.parentElement.remove()">Eliminar sub ingrediente</button>
+        `;
+            cont.appendChild(d);
+        }
+
+        function getIngredientes() {
+            const arr = [];
+
+            for (let i = 1; i <= ingredienteCount; i++) {
+                const n = document.getElementById('ing-nombre-' + i);
+                if (!n) continue;
+
+                const nombre = n.value.trim();
+                const cantidad = document.getElementById('ing-cantidad-' + i)?.value.trim() || '';
+                const precio = parseFloat(document.getElementById('ing-precio-' + i)?.value || 0);
+                const peso = parseFloat(document.getElementById('ing-peso-' + i)?.value || 0);
+                const pesoUnit = document.getElementById('ing-peso-unit-' + i)?.value || 'Kg';
+
+                const subingredientes = [];
+                const subCont = document.getElementById('subings-' + i);
+
+                if (subCont) {
+                    subCont.querySelectorAll('.card').forEach(card => {
+                        const subNombre = card.querySelector('.sub-nombre')?.value.trim() || '';
+                        const subPrecio = parseFloat(card.querySelector('.sub-precio')?.value || 0);
+                        const subPeso = parseFloat(card.querySelector('.sub-peso')?.value || 0);
+                        const subPesoUnit = card.querySelector('.sub-peso-unit')?.value || 'Kg';
+
+                        if (subNombre || subPrecio || subPeso) {
+                            subingredientes.push({
+                                nombre: subNombre,
+                                precio: subPrecio,
+                                peso: subPeso,
+                                pesoUnit: subPesoUnit
+                            });
+                        }
+                    });
+                }
+
+                if (nombre || cantidad || precio || peso || subingredientes.length) {
+                    arr.push({
+                        nombre,
+                        cantidad,
+                        precio,
+                        peso,
+                        pesoUnit,
+                        subingredientes
+                    });
+                }
+            }
+
+            return arr;
+        }
+
+        function calcularGastoIngredientes() {
+            const ings = getIngredientes();
+            let total = 0;
+
+            ings.forEach(i => {
+                total += parseFloat(i.precio || 0);
+                (i.subingredientes || []).forEach(sub => {
+                    const precioKg = parseFloat(sub.precio || 0);
+                    const pesoKg = parseFloat(sub.peso || 0);
+                    total += precioKg * pesoKg;
+                });
+            });
+
+            const infl = parseFloat(document.getElementById('g-inflacion')?.value || 0);
+            const ganancia = parseFloat(document.getElementById('g-ganancia')?.value || 0);
+
+            const totalConInflacion = total * (1 + infl / 100);
+            const totalFinal = totalConInflacion * (1 + ganancia / 100);
+
+            return {
+                ingredientes: ings,
+                total,
+                conInflacion: totalConInflacion,
+                totalFinal,
+                inflacion: infl,
+                ganancia
+            };
+        }
+
+        async function guardarGastroNota() {
+            const nombre = document.getElementById('gn-nombre')?.value.trim();
+            if (!nombre) return toast('El nombre es obligatorio');
+
+            await dbAdd('notas', {
+                nombre,
+                marca: document.getElementById('gn-marca')?.value.trim() || '',
+                cantidad: document.getElementById('gn-cantidad')?.value || '',
+                precio: document.getElementById('gn-precio')?.value || '',
+                notas: document.getElementById('gn-notas')?.value.trim() || '',
+                fecha: new Date().toLocaleDateString('es-AR')
+            });
+
+            closeModal('modal-nota');
+            toast('Producto guardado');
+            renderGastroNotas();
+        }
+
+        async function renderGastroNotas() {
+            const items = await dbGetAll('notas');
+            const cont = document.getElementById('lista-notas');
+            if (!cont) return;
+
+            if (!items.length) {
+                cont.innerHTML = '<div class="empty"><div class="empty-icon">🧾</div><p>Aun no registraste productos.<br>¡Agrega el primero!</p></div>';
+                return;
+            }
+
+            cont.innerHTML = items.reverse().map(n => `
+            <div class="list-item">
+                <div class="list-item-title">${n.nombre || ''}</div>
+                <div class="list-item-meta">
+                    ${(n.marca ? n.marca + ' • ' : '') + (n.fecha || '') + (n.precio ? ' • $' + Number(n.precio).toFixed(2) : '') + (n.cantidad ? ' • Cant: ' + n.cantidad : '')}
+                </div>
+                ${n.notas ? `<div class="list-item-meta" style="margin-top:6px">${n.notas}</div>` : ''}
+                <div class="item-actions">
+                    <button class="btn btn-danger btn-sm" onclick="eliminarNota(${n.id})">Eliminar</button>
+                </div>
+            </div>
+        `).join('');
+        }
+
+        async function eliminarNota(id) {
+            await dbDelete('notas', id);
+            toast('Producto eliminado');
+            renderGastroNotas();
+        }
+
+        function agregarIngredienteEdit(data = {}) {
+            const cont = document.getElementById('ingredientes-edit-container');
+            if (!cont) return;
+
+            const wrap = document.createElement('div');
+            wrap.className = 'card';
+            wrap.innerHTML = `
+            <div class="form-group">
+                <label>Nombre del ingrediente</label>
+                <input type="text" class="eg-ing-nombre" placeholder="Ej. Tomate" value="${data.nombre || ''}">
+            </div>
+
+            <div class="form-group">
+                <label>Cantidad del ingrediente</label>
+                <input type="text" class="eg-ing-cantidad" placeholder="Ej. 2 unidades" value="${data.cantidad || ''}">
+            </div>
+
+            <div class="form-group">
+                <label>Precio</label>
+                <input type="number" class="eg-ing-precio" min="0" step="0.01" placeholder="0.00" value="${data.precio || ''}">
+            </div>
+
+            <div class="form-group">
+                <label>Peso</label>
+                <input type="number" class="eg-ing-peso" min="0" step="0.01" placeholder="0" value="${data.peso || ''}">
+                <select class="eg-ing-peso-unit" style="margin-top:6px">
+                    <option value="Kg" ${data.pesoUnit === 'Kg' ? 'selected' : ''}>Kg</option>
+                    <option value="Gramos" ${data.pesoUnit === 'Gramos' ? 'selected' : ''}>Gramos</option>
+                    <option value="Libras" ${data.pesoUnit === 'Libras' ? 'selected' : ''}>Libras</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Sub ingredientes</label>
+                <div class="eg-subings"></div>
+                <button class="btn btn-secondary btn-sm" type="button" onclick="agregarSubIngredienteEdit(this)">+ Agregar sub ingrediente</button>
+            </div>
+
+            <button class="btn btn-danger btn-sm" type="button" onclick="this.parentElement.remove()">Eliminar ingrediente</button>
+        `;
+            cont.appendChild(wrap);
+            renderSubingredientesEdit(wrap, data.subingredientes || []);
+        }
+
+        function agregarSubIngredienteEdit(btn, data = {}) {
+            const card = btn.closest('.card');
+            const cont = card?.querySelector('.eg-subings');
+            if (!cont) return;
+
+            const sub = document.createElement('div');
+            sub.className = 'card';
+            sub.style.marginTop = '10px';
+            sub.innerHTML = `
+            <div class="form-group">
+                <label>Ingrediente</label>
+                <input type="text" class="eg-sub-nombre" placeholder="Ej. Salsa de tomate" value="${data.nombre || ''}">
+            </div>
+
+            <div class="form-group">
+                <label>Precio por Kg</label>
+                <input type="number" class="eg-sub-precio" min="0" step="0.01" placeholder="0.00" value="${data.precio || ''}">
+            </div>
+
+            <div class="form-group">
+                <label>Peso (Kg)</label>
+                <input type="number" class="eg-sub-peso" min="0" step="0.01" placeholder="0" value="${data.peso || ''}">
+            </div>
+
+            <div class="form-group">
+                <label>Unidad</label>
+                <select class="eg-sub-peso-unit">
+                    <option value="Kg" ${data.pesoUnit === 'Kg' ? 'selected' : ''}>Kg</option>
+                    <option value="Gramos" ${data.pesoUnit === 'Gramos' ? 'selected' : ''}>Gramos</option>
+                    <option value="Libras" ${data.pesoUnit === 'Libras' ? 'selected' : ''}>Libras</option>
+                </select>
+            </div>
+
+            <button class="btn btn-danger btn-sm" type="button" onclick="this.parentElement.remove()">Eliminar sub ingrediente</button>
+        `;
+            cont.appendChild(sub);
+        }
+
+        function renderSubingredientesEdit(card, subingredientes = []) {
+            const cont = card.querySelector('.eg-subings');
+            subingredientes.forEach(sub => {
+                const fakeBtn = card.querySelector('.btn-secondary');
+                agregarSubIngredienteEdit(fakeBtn, sub);
+            });
+        }
+
+        function recolectarIngredientesEdit() {
+            const arr = [];
+            document.querySelectorAll('#ingredientes-edit-container > .card').forEach(card => {
+                const nombre = card.querySelector('.eg-ing-nombre')?.value.trim() || '';
+                const cantidad = card.querySelector('.eg-ing-cantidad')?.value.trim() || '';
+                const precio = parseFloat(card.querySelector('.eg-ing-precio')?.value || 0);
+                const peso = parseFloat(card.querySelector('.eg-ing-peso')?.value || 0);
+                const pesoUnit = card.querySelector('.eg-ing-peso-unit')?.value || 'Kg';
+
+                const subingredientes = [];
+                card.querySelectorAll('.eg-subings > .card').forEach(subCard => {
+                    const subNombre = subCard.querySelector('.eg-sub-nombre')?.value.trim() || '';
+                    const subPrecio = parseFloat(subCard.querySelector('.eg-sub-precio')?.value || 0);
+                    const subPeso = parseFloat(subCard.querySelector('.eg-sub-peso')?.value || 0);
+                    const subPesoUnit = subCard.querySelector('.eg-sub-peso-unit')?.value || 'Kg';
+
+                    if (subNombre || subPrecio || subPeso) {
+                        subingredientes.push({
+                            nombre: subNombre,
+                            precio: subPrecio,
+                            peso: subPeso,
+                            pesoUnit: subPesoUnit
+                        });
+                    }
+                });
+
+                if (nombre || cantidad || precio || peso || subingredientes.length) {
+                    arr.push({ nombre, cantidad, precio, peso, pesoUnit, subingredientes });
+                }
+            });
+            return arr;
+        }
+
+        async function editarGastroCalculo(id) {
+            const items = await dbGetAll('calculos');
+            const c = items.find(i => i.id === id);
+            if (!c) return;
+
+            editandoGastroCalculoId = id;
+
+            // Cargar campos básicos
+            document.getElementById('eg-nombre').value = c.nombre || '';
+            document.getElementById('eg-cantidad').value = c.cantidad || '';
+            document.getElementById('eg-inflacion').value = c.inflacion || 0;
+            document.getElementById('eg-ganancia').value = c.ganancia || 30;
+            document.getElementById('eg-ganancia-val').textContent = (c.ganancia || 30) + '%';
+
+            // Manejo de la imagen: Previsualización de la imagen guardada
+            const container = document.getElementById('eg-foto').parentElement;
+
+            // Eliminar previsualización anterior si existe para evitar duplicados
+            const oldPreview = document.getElementById('preview-temp');
+            if (oldPreview) oldPreview.remove();
+
+            if (c.foto) {
+                const img = document.createElement('img');
+                img.id = 'preview-temp';
+                img.src = c.foto;
+                img.style.maxWidth = '100px';
+                img.style.display = 'block';
+                img.style.marginTop = '10px';
+                img.style.borderRadius = '4px';
+                container.appendChild(img);
+            }
+
+            // Cargar ingredientes
+            const cont = document.getElementById('ingredientes-edit-container');
+            if (!cont) return;
+            cont.innerHTML = '';
+
+            (c.ingredientes || []).forEach(item => agregarIngredienteEdit(item));
+
+            openModal('modal-editar-calculo');
+        }
+
+        async function guardarGastroCalculoEditado() {
+            if (editandoGastroCalculoId === null) return;
+
+            const items = await dbGetAll('calculos');
+            const original = items.find(i => i.id === editandoGastroCalculoId);
+            if (!original) return;
+
+            const nombre = document.getElementById('eg-nombre')?.value.trim();
+            if (!nombre) return toast('El nombre es obligatorio');
+
+            const cantidad = parseFloat(document.getElementById('eg-cantidad')?.value || 0);
+            const inflacion = parseFloat(document.getElementById('eg-inflacion')?.value || 0);
+            const ganancia = parseFloat(document.getElementById('eg-ganancia')?.value || 0);
+            const ingredientes = recolectarIngredientesEdit();
+
+            let totalBase = 0;
+            ingredientes.forEach(i => {
+                totalBase += parseFloat(i.precio || 0);
+                (i.subingredientes || []).forEach(sub => {
+                    totalBase += parseFloat(sub.precio || 0) * parseFloat(sub.peso || 0);
+                });
+            });
+
+            const totalFinal = totalBase * (1 + inflacion / 100) * (1 + ganancia / 100);
+
+            let foto = original.foto || '';
+            const fotoInput = document.getElementById('eg-foto');
+            if (fotoInput?.files && fotoInput.files[0]) {
+                foto = await new Promise(r => {
+                    const fr = new FileReader();
+                    fr.onload = () => r(fr.result);
+                    fr.readAsDataURL(fotoInput.files[0]);
+                });
+            }
+
+            await dbPut('calculos', {
+                id: original.id,
+                nombre,
+                cantidad,
+                ingredientes,
+                inflacion,
+                ganancia,
+                totalBase,
+                totalFinal,
+                foto,
+                fecha: original.fecha || new Date().toLocaleDateString('es-AR')
+            });
+
+            editandoGastroCalculoId = null;
+            closeModal('modal-editar-calculo');
+            toast('Cálculo actualizado');
+            renderGastroCalculos();
+        }
+
+        async function guardarGastroCalculo() {
+            const nombre = document.getElementById('g-nombre')?.value.trim();
+            if (!nombre) return toast('El nombre es obligatorio');
+
+            const cantidad = parseFloat(document.getElementById('g-cantidad')?.value || 0);
+            const fotoInput = document.getElementById('g-foto');
+            let foto = '';
+
+            if (fotoInput?.files && fotoInput.files[0]) {
+                foto = await new Promise(r => {
+                    const fr = new FileReader();
+                    fr.onload = () => r(fr.result);
+                    fr.readAsDataURL(fotoInput.files[0]);
+                });
+            }
+
+            const calc = calcularGastoIngredientes();
+
+            await dbAdd('calculos', {
+                nombre,
+                cantidad,
+                ingredientes: calc.ingredientes,
+                inflacion: calc.inflacion,
+                ganancia: calc.ganancia,
+                totalBase: calc.total,
+                totalFinal: calc.totalFinal,
+                foto,
+                fecha: new Date().toLocaleDateString('es-AR')
+            });
+
+            toast('Cálculo guardado');
+            renderGastroCalculos();
+        }
+
+        async function renderGastroCalculos() {
+            const items = await dbGetAll('calculos');
+            const cont = document.getElementById('lista-calculos');
+            if (!cont) return;
+
+            if (!items.length) {
+                cont.innerHTML = '<div class="empty"><div class="empty-icon">🍽️</div><p>Aun no guardaste calculos.</p></div>';
+                return;
+            }
+
+            cont.innerHTML = items.reverse().map(c => `
+            <div class="list-item">
+                <div class="list-item-title">${c.nombre || ''}</div>
+                <div class="list-item-meta">${c.fecha || ''}</div>
+                <div style="font-size:1.3rem;font-weight:800;color:#3d2f35;margin-top:4px">$${Number(c.totalFinal || 0).toFixed(2)}</div>
+                <div class="item-actions">
+                    <button class="btn btn-secondary btn-sm" onclick="verGastroCalculo(${c.id})">Ver</button>
+                    <button class="btn btn-secondary btn-sm" onclick="editarGastroCalculo(${c.id})">Editar</button>
+                    <button class="btn btn-secondary btn-sm" onclick="generarReciboGastro(${c.id})">PDF</button>
+                    <button class="btn btn-danger btn-sm" onclick="eliminarCalculo(${c.id})">Eliminar</button>
+                </div>
+            </div>
+        `).join('');
+        }
+
+        async function eliminarCalculo(id) {
+            await dbDelete('calculos', id);
+            toast('Cálculo eliminado');
+            renderGastroCalculos();
+        }
+
+        async function verGastroCalculo(id) {
+            const items = await dbGetAll('calculos');
+            const c = items.find(i => i.id === id);
+            if (!c) return;
+
+            const cont = document.getElementById('ver-calculo-content');
+            if (!cont) return;
+
+            // Se agrega esta variable para mostrar la imagen solo si existe
+            const imagenHTML = c.foto ? `<img src="${c.foto}" style="width:100%; height:auto; border-radius:8px; margin-bottom:15px;">` : '';
+
+            cont.innerHTML = `
+            ${imagenHTML}
+            <p><strong>Producto:</strong> ${c.nombre || ''}</p>
+            <p><strong>Fecha:</strong> ${c.fecha || ''}</p>
+            <p><strong>Cantidad:</strong> ${c.cantidad || 0}</p>
+            <p><strong>Inflación:</strong> ${Number(c.inflacion || 0)}%</p>
+            <p><strong>Ganancia:</strong> ${Number(c.ganancia || 0)}%</p>
+            <p><strong>Total base:</strong> $${Number(c.totalBase || 0).toFixed(2)}</p>
+            <p><strong>Total final:</strong> $${Number(c.totalFinal || 0).toFixed(2)}</p>
+            <hr style="border:none;border-top:1px solid #eee;margin:12px 0">
+            <p><strong>Ingredientes:</strong></p>
+            ${(c.ingredientes || []).map((i, idx) => `
+                <div style="margin-bottom:10px">
+                    <p><strong>${idx + 1}. ${i.nombre || 'Ingrediente'}</strong></p>
+                    <p style="margin-left:10px">Precio: $${Number(i.precio || 0).toFixed(2)} | Peso: ${Number(i.peso || 0).toFixed(2)} ${i.pesoUnit || ''}</p>
+                    ${(i.subingredientes || []).length ? `
+                        <div style="margin-left:10px">
+                            ${(i.subingredientes || []).map((sub, sidx) => `
+                                <p>Sub ${sidx + 1}: ${sub.nombre || ''}</p>
+                                <p style="margin-left:10px">Precio: $${Number(sub.precio || 0).toFixed(2)} | Peso: ${Number(sub.peso || 0).toFixed(2)} ${sub.pesoUnit || 'Kg'}</p>
+                            `).join('')}
+                        </div>
+                    ` : ''}
+                </div>
+            `).join('')}
+        `;
+
+            openModal('modal-ver-calculo');
+        }
+
+        async function generarReciboGastro(id) {
+            const items = await dbGetAll('calculos');
+            const c = items.find(i => i.id === id);
+            if (!c) return;
+
+            const jsPDF = window.jspdf?.jsPDF;
+            if (!jsPDF) return toast('jsPDF no está disponible');
+
+            const doc = new jsPDF({ unit: 'mm', format: 'a5' });
+            const W = 148;
+            const H = 210;
+            const contentW = W - 16;
+
+            const ingredientes = Array.isArray(c.ingredientes) ? c.ingredientes : [];
+
+            const headerH = 24;
+            const productY = 75;
+            const detailY = 105;
+            const ingredientsY = 152;
+
+            const firstPageTop = ingredientsY + 8;
+            const nextPageTop = 26;
+            const pageBottom = 198;
+            const lineH = 4;
+            const totalBoxH = 28;
+
+            const countLines = (text, width) => doc.splitTextToSize(String(text || ''), width).length;
+
+            const itemHeight = (i) => {
+                let h = 5;
+                h += countLines(
+                    `Precio: ${Number(i.precio || 0).toFixed(2)}  Peso: ${Number(i.peso || 0).toFixed(2)} ${i.pesoUnit || ''}`,
+                    120
+                ) * lineH;
+
+                (i.subingredientes || []).forEach((sub) => {
+                    h += countLines(`Sub: ${sub.nombre}`, 116) * lineH;
+                    h += countLines(
+                        `Precio: ${Number(sub.precio || 0).toFixed(2)}  Peso: ${Number(sub.peso || 0).toFixed(2)} ${sub.pesoUnit || ''}`,
+                        112
+                    ) * lineH;
+                    h += 2;
+                });
+
+                return h + 2;
+            };
+
+            const drawMainPage = () => {
+                doc.setFillColor(255, 245, 230);
+                doc.rect(0, 0, W, H, 'F');
+
+                doc.setFillColor(191, 94, 51);
+                doc.rect(0, 0, W, headerH, 'F');
+
+                if (c.foto) {
+                    doc.addImage(c.foto, 'JPEG', 10, 30, 40, 40);
+                }
+
+                doc.setFillColor(243, 174, 72);
+                doc.roundedRect(8, productY, contentW, 24, 4, 4, 'F');
+
+                doc.setFillColor(255, 255, 255);
+                doc.roundedRect(8, detailY, contentW, 40, 4, 4, 'F');
+
+                doc.setTextColor(255, 255, 255);
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(18);
+                doc.text('Presupuesto Gastronómico', 10, 15);
+
+                doc.setFontSize(8);
+                doc.setFont('helvetica', 'normal');
+                doc.text('HilitoMimo • Gastronomía', 10, 20);
+
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(12);
+                doc.text((c.nombre || 'Producto').toUpperCase(), 12, 85);
+                doc.setFontSize(9);
+                doc.text('Cantidad: ' + (c.cantidad || 0), 12, 92);
+
+                doc.setTextColor(77, 52, 36);
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(10);
+                doc.text('DETALLE DE RECETA', 12, 113);
+
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(9);
+                doc.text('Fecha: ' + (c.fecha || ''), 12, 122);
+                doc.text('Inflación: ' + Number(c.inflacion || 0) + '%', 12, 129);
+                doc.text('Ganancia: ' + Number(c.ganancia || 0) + '%', 12, 136);
+
+                doc.setFillColor(255, 255, 255);
+                doc.roundedRect(8, ingredientsY, contentW, pageBottom - ingredientsY - 6, 4, 4, 'F');
+
+                doc.setTextColor(77, 52, 36);
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(10);
+                doc.text('INGREDIENTES', 12, ingredientsY - 3);
+            };
+
+            const drawSubPage = () => {
+                doc.addPage();
+                doc.setFillColor(255, 245, 230);
+                doc.rect(0, 0, W, H, 'F');
+
+                doc.setFillColor(191, 94, 51);
+                doc.rect(0, 0, W, 18, 'F');
+
+                doc.setTextColor(255, 255, 255);
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(12);
+                doc.text((c.nombre || 'Producto').toUpperCase(), 10, 11);
+
+                doc.setFillColor(255, 255, 255);
+                doc.roundedRect(8, 18, contentW, pageBottom - 18 - 6, 4, 4, 'F');
+
+                doc.setTextColor(77, 52, 36);
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(10);
+                doc.text('INGREDIENTES', 12, 15);
+
+                return nextPageTop;
+            };
+
+            drawMainPage();
+
+            let y = firstPageTop;
+            const writeText = (text, x, yy, maxWidth, fontSize = 9, color = [77, 52, 36], style = 'normal') => {
+                doc.setFont('helvetica', style);
+                doc.setFontSize(fontSize);
+                doc.setTextColor(...color);
+                const lines = doc.splitTextToSize(String(text || ''), maxWidth);
+                doc.text(lines, x, yy);
+                return lines.length * lineH;
+            };
+
+            ingredientes.forEach((i, idx) => {
+                const need = itemHeight(i);
+
+                if (y + need > pageBottom) {
+                    y = drawSubPage();
+                }
+
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(9);
+                doc.setTextColor(191, 94, 51);
+                doc.text(`${idx + 1}. ${i.nombre}`, 12, y);
+                y += 5;
+
+                y += writeText(
+                    `Precio: ${Number(i.precio || 0).toFixed(2)}  Peso: ${Number(i.peso || 0).toFixed(2)} ${i.pesoUnit || ''}`,
+                    14,
+                    y,
+                    120,
+                    9,
+                    [77, 52, 36],
+                    'normal'
+                );
+
+                (i.subingredientes || []).forEach((sub, sidx) => {
+                    y += 1;
+                    y += writeText(`Sub ${sidx + 1}: ${sub.nombre}`, 16, y, 116, 9, [126, 82, 52], 'normal');
+                    y += writeText(
+                        `Precio: ${Number(sub.precio || 0).toFixed(2)}  Peso: ${Number(sub.peso || 0).toFixed(2)} ${sub.pesoUnit || ''}`,
+                        18,
+                        y,
+                        112,
+                        9,
+                        [77, 52, 36],
+                        'normal'
+                    );
+                    y += 1;
+                });
+
+                y += 2;
+            });
+
+            if (y + totalBoxH > pageBottom) {
+                y = drawSubPage();
+            }
+
+            doc.setFillColor(126, 82, 52);
+            doc.roundedRect(8, y + 6, contentW, totalBoxH, 4, 4, 'F');
+
+            doc.setTextColor(255, 255, 255);
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(12);
+            doc.text('TOTAL FINAL', 12, y + 17);
+            doc.setFontSize(18);
+            doc.text('$' + Number(c.totalFinal || 0).toFixed(2), 88, y + 20);
+
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(8);
+            doc.text('Generado por HilitoMimo', 12, 202);
+
+            doc.save('presupuesto-' + String(c.nombre || 'producto').replace(/\s+/g, '-') + '.pdf');
+            toast('PDF generado');
+        }
+
+        async function guardarGastroUbicacion() {
+            const nombre = document.getElementById('gu-nombre')?.value.trim();
+            if (!nombre) return toast('El nombre es obligatorio');
+
+            await dbAdd('ubicaciones', {
+                nombre,
+                direccion: document.getElementById('gu-direccion')?.value.trim() || '',
+                maps: document.getElementById('gu-maps')?.value.trim() || '',
+                url: document.getElementById('gu-url')?.value.trim() || '',
+                fecha: new Date().toLocaleDateString('es-AR')
+            });
+
+            closeModal('modal-ubic');
+            toast('Tienda guardada');
+            renderGastroUbicaciones();
+        }
+
+        async function renderGastroUbicaciones() {
+            const items = await dbGetAll('ubicaciones');
+            const cont = document.getElementById('lista-ubicaciones');
+            if (!cont) return;
+
+            if (!items.length) {
+                cont.innerHTML = '<div class="empty"><div class="empty-icon">📍</div><p>Aun no agendaste ninguna tienda.<br>¡Agrega la primera!</p></div>';
+                return;
+            }
+
+            cont.innerHTML = items.reverse().map(u => `
+            <div class="location-card">
+                <div class="loc-top">
+                    <div class="loc-info">
+                        <div class="location-name">${u.nombre || ''}</div>
+                        ${u.direccion ? `<div class="location-meta">${u.direccion}</div>` : ''}
+                    </div>
+                </div>
+                ${u.maps ? `<a href="${u.maps}" target="_blank" rel="noopener noreferrer" class="location-link">Ver en Google Maps</a><br>` : ''}
+                ${u.url ? `<a href="${u.url}" target="_blank" rel="noopener noreferrer" class="location-link">Abrir tienda</a>` : ''}
+                <div class="item-actions">
+                    <button class="btn btn-danger btn-sm" onclick="eliminarUbicacion(${u.id})">Eliminar</button>
+                </div>
+            </div>
+        `).join('');
+        }
+
+        async function eliminarUbicacion(id) {
+            await dbDelete('ubicaciones', id);
+            toast('Tienda eliminada');
+            renderGastroUbicaciones();
+        }
+
+        document.querySelectorAll('.modal-backdrop').forEach(b =>
+            b.addEventListener('click', e => {
+                if (e.target === b) b.classList.remove('open');
+            })
+        );
+
+        initDB().then(() => {
+            renderGastroNotas();
+            renderGastroCalculos();
+            renderGastroUbicaciones();
+        });
+
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js').catch(() => { });
+        }
+    </script>
+</body>
+
+</html>
